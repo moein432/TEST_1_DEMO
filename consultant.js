@@ -474,7 +474,7 @@
 
           <div class="consultant-nav-title">حساب نمایشی مشاور</div>
           <select id="consultantPreviewSelect" style="width:100%;margin:0 0 14px;padding:10px;border-radius:9px;background:#172337;color:#e8edf6;border:1px solid #34435d;font:inherit">
-            \${window.MPBBridge ? window.MPBBridge.getState().consultants.map(item => \`<option value="\${escapeHTML(item.id)}" \${item.id === window.MPBBridge.getCurrentConsultantId() ? "selected" : ""}>\${escapeHTML(item.name)}</option>\`).join("") : \`<option value="">مشاور نمونه</option>\`}
+            ${window.MPBBridge ? window.MPBBridge.getState().consultants.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === window.MPBBridge.getCurrentConsultantId() ? "selected" : ""}>${escapeHTML(item.name)}</option>`).join("") : `<option value="">مشاور نمونه</option>`}
           </select>
           <div class="consultant-nav-title">منوی اصلی</div>
           <nav class="consultant-nav">
