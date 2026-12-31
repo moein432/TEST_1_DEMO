@@ -34,6 +34,7 @@
   let currentFilter = "";
 
   function load(){
+    if (window.MPBBridge) return window.MPBBridge.getState();
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved && Array.isArray(saved.organizations) && Array.isArray(saved.managers)) return saved;
@@ -42,7 +43,10 @@
     localStorage.setItem(STORAGE_KEY,JSON.stringify(fresh));
     return fresh;
   }
-  function persist(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); }
+  function persist(){
+    if (window.MPBBridge) window.MPBBridge.saveState(data);
+    else localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  }
   function log(action,detail){ data.audit.unshift({id:uid(),action,detail,at:nowLabel()}); data.audit=data.audit.slice(0,100); persist(); }
   function orgName(id){ return data.organizations.find(x=>x.id===id)?.name || "بدون مجموعه"; }
   function managerName(id){ return data.managers.find(x=>x.id===id)?.name || "—"; }
