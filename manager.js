@@ -33,6 +33,10 @@
   let filter = "";
 
   function load() {
+    if (window.MPBBridge) {
+      const shared = window.MPBBridge.getState();
+      return { consultants: shared.consultants, students: shared.students, activity: shared.audit || [] };
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
       if (saved && Array.isArray(saved.consultants) && Array.isArray(saved.students)) return saved;
@@ -41,7 +45,18 @@
     localStorage.setItem(KEY, JSON.stringify(fresh));
     return fresh;
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+  function save() {
+    if (window.MPBBridge) {
+      const shared = window.MPBBridge.getState();
+      shared.consultants = data.consultants;
+      shared.students = data.students;
+      shared.audit = data.activity || [];
+      shared.activity = data.activity || [];
+      window.MPBBridge.saveState(shared);
+    } else {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+  }
   function log(title, detail) {
     data.activity.unshift({id:id("log"), title, detail, at:new Date().toLocaleString("fa-IR")});
     data.activity = data.activity.slice(0, 80);
@@ -137,7 +152,7 @@
     el.querySelector("#managerModalBody").innerHTML=`<form id="managerForm" class="manager-form">${fields.map(([key,label,inputType])=>`<label>${label}<input name="${key}" type="${inputType}" value="${esc(item[key]??"")}" ${key==="name"?"required":""}></label>`).join("")}${type==="students"?`<label>مشاور<select name="consultantId"><option value="">بدون مشاور</option>${data.consultants.filter(c=>c.status==="active").map(c=>`<option value="${c.id}" ${item.consultantId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:""}<div class="manager-form-actions"><button class="manager-btn primary" type="submit">${editing?"ذخیره تغییرات":"ثبت"}</button><button class="manager-btn" type="button" id="managerCancel">انصراف</button></div></form>`;
     el.querySelector("#managerModal").classList.add("open");
     el.querySelector("#managerCancel").onclick=closeModal;
-    el.querySelector("#managerForm").onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));if(type==="students"){values.weeklyHours=Number(values.weeklyHours||0);values.average=Number(values.average||0);}if(editing)Object.assign(item,values);else data[type].push({id:id(type==="students"?"stu":"con"),status:"active",...values});save();log(editing?"ویرایش اطلاعات":"افزودن مورد",values.name);closeModal();render();};
+    el.querySelector("#managerForm").onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));if(type==="students"){values.weeklyHours=Number(values.weeklyHours||0);values.average=Number(values.average||0);}if(editing)Object.assign(item,values);else data[type].push({id:id(type==="students"?"stu":"con"),status:"active",orgId:data.consultants[0]?.orgId || "org_demo_1",...values});save();log(editing?"ویرایش اطلاعات":"افزودن مورد",values.name);closeModal();render();};
   }
   function closeModal(){root()?.querySelector("#managerModal")?.classList.remove("open");}
   function handleAction(e){
@@ -145,7 +160,7 @@
     const b=e.target.closest("button");
     if(b?.dataset.goto){showPage(b.dataset.goto);return;}
     if(b?.dataset.edit){const [type,rid]=b.dataset.edit.split(":");openForm(type,rid);return;}
-    if(b?.id==="managerReset"&&confirm("داده‌های نمونه این پنل بازنشانی شوند؟")){data=seed();save();showPage("settings");return;}
+    if(b?.id==="managerReset"&&confirm("نمای این پنل از داده‌های مشترک دوباره بارگذاری شود؟")){data=load();showPage("settings");return;}
     const sel=e.target.closest("select[data-assign]");
     if(sel){const student=data.students.find(s=>s.id===sel.dataset.assign);if(student){student.consultantId=sel.value;save();log("تغییر تخصیص مشاور",student.name+" · "+consultantName(student.consultantId));render();}}
   }
