@@ -763,6 +763,7 @@
   }
 
   function open() {
+    data = load();
     currentPage = "overview";
     searchText = "";
     render();
