@@ -102,15 +102,15 @@ function studentBridgePanel() {
   const consultant = shared.consultants.find(item => item.id === student.consultantId);
   const plans = shared.plans.filter(item => item.studentId === student.id);
   const notes = shared.notes.filter(item => item.studentId === student.id);
-  const options = shared.students.map(item => \`<option value="\${esc(item.id)}" \${item.id === student.id ? "selected" : ""}>\${esc(item.name)}</option>\`).join("");
+  const options = shared.students.map(item => `<option value="${esc(item.id)}" ${item.id === student.id ? "selected" : ""}>${esc(item.name)}</option>`).join("");
   const planRows = plans.length
-    ? plans.map(item => \`<div class="list-item"><div class="item-main"><div class="item-title">\${esc(item.title)}</div><div class="item-sub">\${esc(item.subject)} · \${esc(item.date)}</div></div><b>\${num(item.hours)} ساعت</b></div>\`).join("")
+    ? plans.map(item => `<div class="list-item"><div class="item-main"><div class="item-title">${esc(item.title)}</div><div class="item-sub">${esc(item.subject)} · ${esc(item.date)}</div></div><b>${num(item.hours)} ساعت</b></div>`).join("")
     : empty("هنوز برنامه‌ای از طرف مشاور ثبت نشده است");
   const noteRows = notes.length
-    ? notes.map(item => \`<div class="list-item"><div class="item-main"><div class="item-title">\${esc(item.title)}</div><div class="item-sub">\${esc(item.text)}</div></div></div>\`).join("")
+    ? notes.map(item => `<div class="list-item"><div class="item-main"><div class="item-title">${esc(item.title)}</div><div class="item-sub">${esc(item.text)}</div></div></div>`).join("")
     : empty("یادداشتی ثبت نشده است");
-  const body = \`<div class="toolbar"><label class="muted">دانش‌آموز نمایشی</label><select id="mpbStudentPreviewSelect" class="search-input">\${options}</select></div><div class="muted" style="margin:8px 0 14px">مشاور: <b>\${esc(consultant?.name || "هنوز مشاوری تخصیص داده نشده")}</b> · پایه: \${esc(student.grade || "—")}</div><div class="grid two-col">\${panel("برنامه‌های مشاور", planRows)}\${panel("یادداشت‌های مشاور", noteRows)}</div>\`;
-  return \`<div class="section-gap">\${panel("ارتباط با مشاور", body)}</div>\`;
+  const body = `<div class="toolbar"><label class="muted">دانش‌آموز نمایشی</label><select id="mpbStudentPreviewSelect" class="search-input">${options}</select></div><div class="muted" style="margin:8px 0 14px">مشاور: <b>${esc(consultant?.name || "هنوز مشاوری تخصیص داده نشده")}</b> · پایه: ${esc(student.grade || "—")}</div><div class="grid two-col">${panel("برنامه‌های مشاور", planRows)}${panel("یادداشت‌های مشاور", noteRows)}</div>`;
+  return `<div class="section-gap">${panel("ارتباط با مشاور", body)}</div>`;
 }
 
 const pages = {
