@@ -94,10 +94,29 @@ function taskRows(list) {
   if (!list.length) return empty("وظیفه‌ای پیدا نشد");
   return `<div class="item-list">${list.map((t) => `<div class="list-item ${t.done ? "done" : ""}"><input class="check" type="checkbox" data-task-check="${t.id}" ${t.done ? "checked" : ""}><div class="item-main"><div class="item-title">${esc(t.title)}</div><div class="item-sub">${esc(t.category || "عمومی")} · ${fmtDate(t.date)} ${t.priority ? `· اولویت ${t.priority}` : ""}</div></div><span class="pill ${t.priority === "زیاد" ? "red" : t.priority === "متوسط" ? "yellow" : "green"}">${t.done ? "انجام‌شده" : t.priority || "عادی"}</span><div class="item-actions"><button class="mini-btn" data-edit-task="${t.id}">ویرایش</button><button class="mini-btn" data-del-task="${t.id}">×</button></div></div>`).join("")}</div>`;
 }
+function studentBridgePanel() {
+  if (!window.MPBBridge) return "";
+  const shared = window.MPBBridge.getState();
+  const student = shared.students.find(item => item.id === window.MPBBridge.getCurrentStudentId());
+  if (!student) return "";
+  const consultant = shared.consultants.find(item => item.id === student.consultantId);
+  const plans = shared.plans.filter(item => item.studentId === student.id);
+  const notes = shared.notes.filter(item => item.studentId === student.id);
+  const options = shared.students.map(item => `<option value="${esc(item.id)}" ${item.id === student.id ? "selected" : ""}>${esc(item.name)}</option>`).join("");
+  const planRows = plans.length
+    ? plans.map(item => `<div class="list-item"><div class="item-main"><div class="item-title">${esc(item.title)}</div><div class="item-sub">${esc(item.subject)} · ${esc(item.date)}</div></div><b>${num(item.hours)} ساعت</b></div>`).join("")
+    : empty("هنوز برنامه‌ای از طرف مشاور ثبت نشده است");
+  const noteRows = notes.length
+    ? notes.map(item => `<div class="list-item"><div class="item-main"><div class="item-title">${esc(item.title)}</div><div class="item-sub">${esc(item.text)}</div></div></div>`).join("")
+    : empty("یادداشتی ثبت نشده است");
+  const body = `<div class="toolbar"><label class="muted">دانش‌آموز نمایشی</label><select id="mpbStudentPreviewSelect" class="search-input">${options}</select></div><div class="muted" style="margin:8px 0 14px">مشاور: <b>${esc(consultant?.name || "هنوز مشاوری تخصیص داده نشده")}</b> · پایه: ${esc(student.grade || "—")}</div><div class="grid two-col">${panel("برنامه‌های مشاور", planRows)}${panel("یادداشت‌های مشاور", noteRows)}</div>`;
+  return `<div class="section-gap">${panel("ارتباط با مشاور", body)}</div>`;
+}
+
 const pages = {
   dashboard: () => {
     let active = S.tasks.filter((t) => !t.done), over = S.tasks.filter((t) => !t.done && t.date && t.date < today()).length, avg = S.exams.length ? avgExam(S.exams[S.exams.length - 1]).toFixed(1) : "—", hab = S.habits.length ? Math.round(S.habits.filter((h) => S.habitLogs[h.id]?.[today()]).length / S.habits.length * 100) : 0;
-    return `<div class="grid stats-grid">${stat("مطالعه امروز", `${(minutesToday() / 60).toFixed(1)}h`, `${todayStudy().length} جلسه ثبت‌شده`, "◷", "#48d6b5")}${stat("وظایف باز", active.length, `${over} مورد عقب‌افتاده`, "☑", "#ff7185")}${stat("میانگین آخرین آزمون", avg === "—" ? "—" : avg + "٪", `${S.exams.length} آزمون ثبت‌شده`, "▤", "#6eb8ff")}${stat("پایبندی عادت امروز", hab + "٪", `${S.habits.length} عادت فعال`, "✳", "#ffc66e")}</div><div class="grid two-col">${panel("روند مطالعه · ۷ روز اخیر", `<div class="chart-wrap"><canvas id="studyChart"></canvas></div>`)}${panel("کارهای مهم", taskRows(active.sort((a, b) => (a.date || "").localeCompare(b.date || "")).slice(0, 5)), '<button class="btn small" data-go="tasks">همه وظایف</button>')}</div><div class="grid two-col section-gap">${panel("پیشرفت اهداف", S.goals.length ? S.goals.slice(0, 4).map((g) => `<div class="progress-row"><span>${esc(g.title)}</span><b>${Math.min(100, Math.round(num(g.current) / Math.max(1, num(g.target)) * 100))}%</b></div><div class="progress"><span style="width:${Math.min(100, num(g.current) / Math.max(1, num(g.target)) * 100)}%"></span></div>`).join("") : empty("هنوز هدفی تعریف نکردی"))}${panel("مرورهای سررسیدشده", `${S.cards.filter((c) => !c.next || c.next <= today()).length} فلش‌کارت برای مرور آماده است`, '<button class="btn small" data-go="flashcards">شروع مرور</button>')}</div>`;
+    return `<div class="grid stats-grid">${stat("مطالعه امروز", `${(minutesToday() / 60).toFixed(1)}h`, `${todayStudy().length} جلسه ثبت‌شده`, "◷", "#48d6b5")}${stat("وظایف باز", active.length, `${over} مورد عقب‌افتاده`, "☑", "#ff7185")}${stat("میانگین آخرین آزمون", avg === "—" ? "—" : avg + "٪", `${S.exams.length} آزمون ثبت‌شده`, "▤", "#6eb8ff")}${stat("پایبندی عادت امروز", hab + "٪", `${S.habits.length} عادت فعال`, "✳", "#ffc66e")}</div><div class="grid two-col">${panel("روند مطالعه · ۷ روز اخیر", `<div class="chart-wrap"><canvas id="studyChart"></canvas></div>`)}${panel("کارهای مهم", taskRows(active.sort((a, b) => (a.date || "").localeCompare(b.date || "")).slice(0, 5)), '<button class="btn small" data-go="tasks">همه وظایف</button>')}</div><div class="grid two-col section-gap">${panel("پیشرفت اهداف", S.goals.length ? S.goals.slice(0, 4).map((g) => `<div class="progress-row"><span>${esc(g.title)}</span><b>${Math.min(100, Math.round(num(g.current) / Math.max(1, num(g.target)) * 100))}%</b></div><div class="progress"><span style="width:${Math.min(100, num(g.current) / Math.max(1, num(g.target)) * 100)}%"></span></div>`).join("") : empty("هنوز هدفی تعریف نکردی"))}${panel("مرورهای سررسیدشده", `${S.cards.filter((c) => !c.next || c.next <= today()).length} فلش‌کارت برای مرور آماده است`, '<button class="btn small" data-go="flashcards">شروع مرور</button>')}</div>${studentBridgePanel()}`;
   },
   tasks: () => `<div class="toolbar"><input class="search-input" id="taskSearch" placeholder="جست‌وجوی وظایف..."><select class="search-input" id="taskFilter"><option value="all">همه وظایف</option><option value="today">امروز</option><option value="overdue">عقب‌افتاده</option><option value="week">۷ روز آینده</option><option value="done">انجام‌شده</option></select><button class="btn" id="addTask">＋ وظیفه جدید</button></div>${panel("فهرست وظایف", `<div id="taskList">${taskRows(S.tasks)}</div>`)}`,
   calendar: () => {
@@ -674,6 +693,14 @@ pages.testlog = () => {
   $("#mainNav").addEventListener("click", (e) => {
     let b = e.target.closest("[data-page]");
     if (b) setPage(b.dataset.page);
+  });
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "mpbStudentPreviewSelect" && window.MPBBridge) {
+      if (window.MPBBridge.setCurrentStudentId(e.target.value) && page === "dashboard") render();
+    }
+  });
+  window.addEventListener("mpb:shared-data-updated", () => {
+    if (page === "dashboard") render();
   });
   $("#menuToggle").onclick = () => $("#sidebar").classList.toggle("open");
   $("#modalClose").onclick = closeModal;

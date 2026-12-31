@@ -85,6 +85,20 @@
   }
 
   function load() {
+    if (window.MPBBridge) {
+      const shared = window.MPBBridge.getState();
+      const consultantId = window.MPBBridge.getCurrentConsultantId();
+      const consultant = shared.consultants.find(item => item.id === consultantId) || {};
+      const organization = shared.organizations.find(item => item.id === consultant.orgId);
+      const students = shared.students.filter(item => item.consultantId === consultantId);
+      const studentIds = new Set(students.map(item => item.id));
+      return {
+        consultant: { id: consultantId, name: consultant.name || "مشاور", organization: organization?.name || "مجموعه MPB" },
+        students,
+        plans: shared.plans.filter(item => studentIds.has(item.studentId)),
+        notes: shared.notes.filter(item => studentIds.has(item.studentId))
+      };
+    }
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -98,7 +112,25 @@
   }
 
   function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    if (window.MPBBridge) {
+      const shared = window.MPBBridge.getState();
+      const consultantId = window.MPBBridge.getCurrentConsultantId();
+      const consultant = shared.consultants.find(item => item.id === consultantId);
+      const organizationId = consultant?.orgId || shared.organizations[0]?.id || "org_demo_1";
+      for (const student of data.students) {
+        const record = { ...student, orgId: student.orgId || organizationId, consultantId };
+        const index = shared.students.findIndex(item => item.id === record.id);
+        if (index >= 0) shared.students[index] = { ...shared.students[index], ...record };
+        else shared.students.push(record);
+      }
+      const visibleIds = new Set(data.students.map(item => item.id));
+      shared.plans = shared.plans.filter(item => !visibleIds.has(item.studentId)).concat(data.plans);
+      shared.notes = shared.notes.filter(item => !visibleIds.has(item.studentId)).concat(data.notes);
+      if (consultant && data.consultant.name) consultant.name = data.consultant.name;
+      window.MPBBridge.saveState(shared);
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
   }
 
   function escapeHTML(value) {
@@ -440,6 +472,10 @@
             </div>
           </div>
 
+          <div class="consultant-nav-title">حساب نمایشی مشاور</div>
+          <select id="consultantPreviewSelect" style="width:100%;margin:0 0 14px;padding:10px;border-radius:9px;background:#172337;color:#e8edf6;border:1px solid #34435d;font:inherit">
+            ${window.MPBBridge ? window.MPBBridge.getState().consultants.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === window.MPBBridge.getCurrentConsultantId() ? "selected" : ""}>${escapeHTML(item.name)}</option>`).join("") : `<option value="">مشاور نمونه</option>`}
+          </select>
           <div class="consultant-nav-title">منوی اصلی</div>
           <nav class="consultant-nav">
             ${navigation.map(([id, icon, label]) => `
@@ -727,6 +763,7 @@
   }
 
   function open() {
+    data = load();
     currentPage = "overview";
     searchText = "";
     render();
@@ -767,9 +804,8 @@
         }
         break;
       case "reset-demo":
-        if (confirm("تمام اطلاعات نمایشی این پنل بازنشانی شود؟")) {
-          data = clone(seed);
-          save();
+        if (confirm("اطلاعات مشترک دوباره بارگذاری شود؟")) {
+          data = load();
           render();
         }
         break;
@@ -816,6 +852,16 @@
         if (nextInput) {
           nextInput.focus();
           nextInput.setSelectionRange(position, position);
+        }
+      }
+    });
+
+    root.addEventListener("change", event => {
+      if (event.target.id === "consultantPreviewSelect" && window.MPBBridge) {
+        if (window.MPBBridge.setCurrentConsultantId(event.target.value)) {
+          data = load();
+          currentPage = "overview";
+          render();
         }
       }
     });
