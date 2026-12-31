@@ -1,0 +1,74 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="MPB personal study and life planner">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>MPB â€” Master Planner Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="owner.css">
+  <link rel="stylesheet" href="manager.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="consultant.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">M</div><div><b>MPB</b><small>MASTER PLANNER BOARD</small></div></div>
+    <div class="profile-mini"><div class="avatar">MP</div><div><b>ÙØ¶Ø§ÛŒ Ø´Ø®ØµÛŒ Ù…Ù†</b><small id="todayLabel">Ø§Ù…Ø±ÙˆØ²</small></div></div>
+    <nav id="mainNav">
+      <button class="nav-item active" data-page="dashboard"><span>â—«</span> Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</button>
+      <button class="nav-item" data-page="tasks"><span>â˜‘</span> ÙˆØ¸Ø§ÛŒÙ <em id="taskBadge">0</em></button>
+      <button class="nav-item" data-page="calendar"><span>â–¦</span> ØªÙ‚ÙˆÛŒÙ… Ùˆ Ø¨Ø±Ù†Ø§Ù…Ù‡</button>
+      <button class="nav-item" data-page="study"><span>â—·</span> Ù…Ø·Ø§Ù„Ø¹Ù‡ Ùˆ Ú©Ù†Ú©ÙˆØ±</button>
+      <button class="nav-item" data-page="syllabus"><span>â–¥</span> Ø¨Ø§Ù†Ú© Ù…Ø¨Ø§Ø­Ø« Ùˆ Ø¨ÙˆØ¯Ø¬Ù‡â€ŒØ¨Ù†Ø¯ÛŒ</button>
+      <button class="nav-item" data-page="weekly"><span>â–¦</span> Ø¨Ø±Ù†Ø§Ù…Ù‡ Ù‡ÙØªÚ¯ÛŒ</button>
+      <button class="nav-item" data-page="testlog"><span>âŒ</span> ØªØ­Ù„ÛŒÙ„ ØªØ³Øªâ€ŒÙ‡Ø§</button>
+      <button class="nav-item" data-page="exams"><span>â–¤</span> Ø¢Ø²Ù…ÙˆÙ†â€ŒÙ‡Ø§ Ùˆ Ø¯Ø±ØµØ¯Ù‡Ø§</button>
+      <button class="nav-item" data-page="habits"><span>âœ³</span> Ø¹Ø§Ø¯Øªâ€ŒÙ‡Ø§</button>
+      <button class="nav-item" data-page="goals"><span>â—Ž</span> Ø§Ù‡Ø¯Ø§Ù</button>
+      <button class="nav-item" data-page="flashcards"><span>â–±</span> ÙÙ„Ø´â€ŒÚ©Ø§Ø±Øª Ùˆ Ù…Ø±ÙˆØ±</button>
+      <button class="nav-item" data-page="focus"><span>â—‰</span> ØªÙ…Ø±Ú©Ø² Ùˆ Ù¾ÙˆÙ…ÙˆØ¯ÙˆØ±Ùˆ</button>
+      <button class="nav-item" data-page="notes"><span>â–§</span> ÛŒØ§Ø¯Ø¯Ø§Ø´Øªâ€ŒÙ‡Ø§</button>
+      <button class="nav-item" data-page="analytics"><span>âŒ</span> ØªØ­Ù„ÛŒÙ„ Ø¹Ù…Ù„Ú©Ø±Ø¯</button>
+      <button class="nav-item" data-page="smartplan"><span>âœ§</span> Ø¨Ø±Ù†Ø§Ù…Ù‡â€ŒØ±ÛŒØ² Ù‡ÙˆØ´Ù…Ù†Ø¯</button>
+      <button class="nav-item" data-page="search"><span>âŒ•</span> Ø¬Ø³Øªâ€ŒÙˆØ¬ÙˆÛŒ Ø³Ø±Ø§Ø³Ø±ÛŒ</button>
+      <button class="nav-item" data-page="achievements"><span>â™œ</span> Ø¯Ø³ØªØ§ÙˆØ±Ø¯Ù‡Ø§ Ùˆ Ø³Ø·Ø­</button>
+      <button class="nav-item" data-page="reports"><span>â–¤</span> Ú¯Ø²Ø§Ø±Ø´â€ŒÙ‡Ø§ Ùˆ Ø®Ø±ÙˆØ¬ÛŒ</button>
+      <button class="nav-item" data-page="workspace"><span>â–£</span> Ù…ÛŒØ²Ú©Ø§Ø± Ø´Ø®ØµÛŒ</button>
+      <button class="nav-item" data-page="reminders"><span>â—‰</span> ÛŒØ§Ø¯Ø¢ÙˆØ±Ù‡Ø§ Ùˆ Ø§Ø¹Ù„Ø§Ù†â€ŒÙ‡Ø§</button>
+      <button class="nav-item" data-page="settings"><span>âš™</span> ØªÙ†Ø¸ÛŒÙ…Ø§Øª Ùˆ Ù¾Ø´ØªÛŒØ¨Ø§Ù†</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="quote">Â«Ù¾ÛŒØ´Ø±ÙØª Ú©ÙˆÚ†Ú©ØŒ Ø§Ù…Ø§ Ù¾ÛŒÙˆØ³ØªÙ‡.Â»</div><small>MPB ULTIMATE Â· v8.0 PLUS</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" id="menuToggle">â˜°</button>
+      <div><div class="eyebrow" id="pageEyebrow">WORKSPACE / OVERVIEW</div><h1 id="pageTitle">Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</h1></div>
+      <div class="top-actions"><div class="date-chip" id="headerDate"></div><button class="icon-btn" id="quickAdd" title="Ø§ÙØ²ÙˆØ¯Ù† Ø³Ø±ÛŒØ¹">ï¼‹</button></div>
+    </header>
+    <div id="pageContent"></div>
+    <footer>MPB Â· Ø§Ø·Ù„Ø§Ø¹Ø§ØªØª Ø±ÙˆÛŒ Ù‡Ù…ÛŒÙ† Ø¯Ø³ØªÚ¯Ø§Ù‡ Ø°Ø®ÛŒØ±Ù‡ Ù…ÛŒâ€ŒØ´ÙˆØ¯. Ù†Ø³Ø®Ù‡ Û·Ù«Û°</footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop"><section class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle">Ø§ÙØ²ÙˆØ¯Ù†</h2><button class="icon-btn" id="modalClose">Ã—</button></div><div id="modalBody"></div></section></div>
+<script src="app.js"></script>
+<script src="owner.js"></script>
+<script src="manager.js"></script>
+  <script src="consultant.js"></script>
+</body>
+</html>
+
+
+
+
+
