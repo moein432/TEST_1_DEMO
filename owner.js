@@ -89,6 +89,7 @@
   }
 
   function enterOwner(){
+    if (window.MPBBridge) data = window.MPBBridge.getState();
     const root=ensureRoot();
     const app=document.querySelector(".app-shell");
     if(app) app.style.display="none";
@@ -232,6 +233,12 @@
 
   document.addEventListener("input",e=>{
     if(e.target.id==="ownerSearch"){currentFilter=e.target.value;const pos=e.target.selectionStart;showPage(currentPage);const next=document.getElementById("ownerSearch");if(next){next.focus();next.setSelectionRange(pos,pos);}}
+  });
+  window.addEventListener("mpb:shared-data-updated", () => {
+    if (!window.MPBBridge) return;
+    data = window.MPBBridge.getState();
+    const root = document.getElementById(rootId);
+    if (root && root.style.display !== "none") showPage(currentPage);
   });
   window.MPBOwnerPreview={open:enterOwner,close:exitOwner};
   window.addEventListener("load",addPreviewButton);
