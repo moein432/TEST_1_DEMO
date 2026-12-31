@@ -98,6 +98,7 @@
   }
 
   function open() {
+    data = load();
     const el = ensureRoot();
     const owner = document.getElementById("mpbOwnerRoot");
     const student = document.querySelector(".app-shell");
